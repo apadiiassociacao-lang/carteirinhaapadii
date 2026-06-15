@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de Carteirinhas - APADII Pouso Alegre</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; display: flex; gap: 30px; }
+        .form-side { flex: 1; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .preview-side { flex: 1; position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        h2 { color: #6a1b9a; margin-top: 0; border-bottom: 2px solid #e1bee7; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #555; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input:focus, select:focus { border-color: #6a1b9a; outline: none; }
+        
+        /* Tamanho Proporcional ao PVC CR80 */
+        .pvc-card { width: 428px; height: 270px; border-radius: 16px; background: white; border: 1px solid #d1c4e9; box-shadow: 0 8px 20px rgba(0,0,0,0.15); position: relative; overflow: hidden; box-sizing: border-box; }
+        
+        /* Frente */
+        .header { background: #6a1b9a; color: white; padding: 12px; display: flex; align-items: center; gap: 10px; }
+        .logo-circle { width: 35px; height: 35px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #6a1b9a; font-size: 12px; }
+        .header-text h3 { margin: 0; font-size: 16px; letter-spacing: 0.5px; }
+        .header-text p { margin: 2px 0 0 0; font-size: 8px; opacity: 0.9; }
+        .card-body { padding: 15px; position: relative; height: calc(100% - 65px); }
+        .photo-box { width: 95px; height: 120px; border: 2px solid #6a1b9a; border-radius: 8px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #777; font-weight: bold; overflow: hidden; position: absolute; left: 15px; top: 15px; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .info-box { position: absolute; left: 125px; top: 15px; right: 15px; }
+        .info-item { margin-bottom: 12px; }
+        .info-label { font-size: 9px; color: #777; font-weight: bold; text-transform: uppercase; margin: 0; }
+        .info-val { font-size: 14px; font-weight: bold; color: #111; margin: 2px 0 0 0; }
+        .footer-law { position: absolute; bottom: 12px; left: 15px; right: 15px; background: #f3e5f5; border-left: 4px solid #8e24aa; padding: 6px; border-radius: 4px; text-align: center; }
+        .footer-law p { margin: 0; font-size: 8.5px; color: #4a148c; font-style: italic; font-weight: bold; line-height: 1.2; }
+        
+        /* Verso */
+        .verso-title { background: #f3e5f5; color: #4a148c; text-align: center; font-weight: bold; padding: 10px; margin: 0; font-size: 13px; border-bottom: 1px solid #e1bee7; text-transform: uppercase; }
+        .v-body { padding: 10px 15px; }
+        .v-row { border-bottom: 1px solid #f0f0f0; padding: 5px 0; font-size: 11px; display: flex; }
+        .v-label { font-weight: bold; color: #666; width: 110px; flex-shrink: 0; }
+        .v-val { font-weight: bold; color: #111; }
+        .urgency-alert { background: #fff3e0; border: 1px solid #ffe0b2; border-radius: 6px; padding: 8px; margin-top: 10px; }
+        .urgency-title { font-size: 10px; font-weight: bold; color: #e65100; text-align: center; margin: 0 0 4px 0; }
+        .urgency-desc { font-size: 8.5px; color: #555; margin: 0; text-align: justify; line-height: 1.2; }
+        
+        .btn-print { background: #8e24aa; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 10px; }
+        .btn-print:hover { background: #6a1b9a; }
+
+        @media print {
+            body * { visibility: hidden; }
+            .preview-side, .preview-side * { visibility: visible; }
+            .preview-side { position: absolute; left: 0; top: 0; width: 100%; }
+            .pvc-card { page-break-inside: avoid; margin-bottom: 20px; box-shadow: none; border: 1px solid #000; }
+            .btn-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-side">
+        <h2>Cadastro da Carteirinha</h2>
+        
+        <div class="form-group">
+            <label>Foto do Paciente (3x4)</label>
+            <input type="file" id="inFoto" accept="image/*" onchange="carregarFoto(event)">
+        </div>
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" id="inNome" value="Maria Luiza Vieira" oninput="atualizar()">
+        </div>
+        <div class="form-group">
+            <label>CPF</label>
+            <input type="text" id="inCPF" value="519.508.928-08" oninput="atualizar()">
+        </div>
+        <div class="form-group">
+            <label>Diagnóstico (CID)</label>
+            <select id="inCID" onchange="atualizar()">
+                <option value="K51.0 - RETOCOLITE ULCERATIVA">K51.0 - Retocolite Ulcerativa</option>
+                <option value="K50.0 - DOENÇA DE CROHN">K50.0 - Doença de Crohn</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Medicamentos</label>
+            <input type="text" id="inMed" value="GUSELCUMABE / AZATIOPRINA 50mg" oninput="atualizar()">
+        </div>
+        <div class="form-group">
+            <label>Dosagem / Ciclo</label>
+            <input type="text" id="inDose" value="200 ML a cada 4 semanas / 2 comp. diários" oninput="atualizar()">
+        </div>
+        <div class="form-group">
+            <label>Médico Responsável</label>
+            <input type="text" id="inMedico" value="DR. BENEDITO MARTINHO SANTANA" oninput="atualizar()">
+        </div>
+        <div class="form-group">
+            <label>CRM do Médico</label>
+            <input type="text" id="inCRM" value="MG 28278" oninput="atualizar()">
+        </div>
+    </div>
+
+    <div class="preview-side">
+        <div style="font-weight: bold; color: #6a1b9a;">PRÉ-VISUALIZAÇÃO DO CARTÃO</div>
+        
+        <div class="pvc-card" id="cardFrente">
+            <div class="header">
+                <div class="logo-circle">DII</div>
+                <div class="header-text">
+                    <h3>APADII</h3>
+                    <p>Associação de Apoio aos Portadores de Doenças Inflamatórias Intestinais</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="photo-box" id="fotoPreview">Sem Foto</div>
+                <div class="info-box">
+                    <div class="info-item">
+                        <p class="info-label">Nome do Beneficiário</p>
+                        <p class="info-val" id="lblNome">Maria Luiza Vieira</p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">Documento CPF</p>
+                        <p class="info-val" id="lblCPF">519.508.928-08</p>
+                    </div>
+                </div>
+                <div class="footer-law">
+                    <p>Direitos garantidos pela Lei Federal nº 15.138/2025 e Lei Municipal nº 7.190/2025</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pvc-card" id="cardVerso">
+            <p class="verso-title">Informações Importantes</p>
+            <div class="v-body">
+                <div class="v-row"><span class="v-label">DIAGNÓSTICO:</span><span class="v-val" id="lblCID" style="color:#c62828;">K51.0 - RETOCOLITE ULCERATIVA</span></div>
+                <div class="v-row"><span class="v-label">MEDICAMENTOS:</span><span class="v-val" id="lblMed">GUSELCUMABE / AZATIOPRINA 50mg</span></div>
+                <div class="v-row"><span class="v-label">DOSAGEM / CICLO:</span><span class="v-val" id="lblDose">200 ML a cada 4 semanas / 2 comp. diários</span></div>
+                <div class="v-row"><span class="v-label">MÉDICO RESP.:</span><span class="v-val" id="lblMedico">DR. BENEDITO MARTINHO SANTANA (MG 28278)</span></div>
+                
+                <div class="urgency-alert">
+                    <p class="urgency-title">"O portador desta necessita de acesso rápido ao banheiro."</p>
+                    <p class="urgency-desc">A Doença de Crohn e a Retocolite Ulcerativa são Doenças Inflamatórias Intestinais (DII) crônicas, não contagiosas, cujos sintomas principais incluem diarreia urgente, cólicas severas e sangramentos. Contamos com sua cooperação.</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-print" onclick="window.print()">Imprimir Carteirinha</button>
+    </div>
+</div>
+
+<script>
+    function atualizar() {
+        document.getElementById('lblNome').innerText = document.getElementById('inNome').value;
+        document.getElementById('lblCPF').innerText = document.getElementById('inCPF').value;
+        document.getElementById('lblCID').innerText = document.getElementById('inCID').value;
+        document.getElementById('lblMed').innerText = document.getElementById('inMed').value;
+        document.getElementById('lblDose').innerText = document.getElementById('inDose').value;
+        
+        let medico = document.getElementById('inMedico').value;
+        let crm = document.getElementById('inCRM').value;
+        document.getElementById('lblMedico').innerText = medico + " (" + crm + ")";
+    }
+
+    function carregarFoto(event) {
+        let reader = new FileReader();
+        reader.onload = function() {
+            let output = document.getElementById('fotoPreview');
+            output.innerHTML = '<img src="' + reader.result + '"/>';
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+</script>
+
+</body>
+</html>
